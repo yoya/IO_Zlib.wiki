@@ -56,6 +56,17 @@ include_path に置く場合は、IO_Bit と一緒に `IO/` を置きます。
 | [機能](https://github.com/yoya/IO_Zlib/wiki/API) | 公開メソッドとプロパティ、サンプルスクリプトの一覧 |
 | [zlib 形式](https://github.com/yoya/IO_Zlib/wiki/Format) | zlib と deflate の構造の解説 (入門から実務まで、図付き) |
 
+# 関連ライブラリ
+
+| ライブラリ | 関係 |
+|---|---|
+| [IO_Bit](https://github.com/yoya/IO_Bit/wiki) | バイト・ビット単位で読み書きする土台のライブラリ |
+| [IO_PNG](https://github.com/yoya/IO_PNG/wiki) | PNG の IDAT は zlib 形式 |
+| [IO_Zip](https://github.com/yoya/IO_Zip/wiki) | ZIP の圧縮方式 8 は deflate |
+| [IO_SWF](https://github.com/yoya/IO_SWF/wiki) | CWS 形式の SWF は本体が zlib で圧縮されている |
+
+IO_* の全体は [IO_Bit の Wiki](https://github.com/yoya/IO_Bit/wiki) の一覧にあります。
+
 # テスト
 
 ```
