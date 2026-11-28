@@ -13,10 +13,7 @@ zlib ヘッダと deflate のブロックを読み (`parse()`)、ハフマン符
 
 PHP 5.6 以降と IO_Bit (`^4.0`) が必要です。
 
-yoya/io_zlib は Packagist に登録されていないので、Composer ではリポジトリを指定してから入れます。
-
 ```
-% composer config repositories.io_zlib vcs https://github.com/yoya/IO_Zlib
 % composer require yoya/io_zlib
 ```
 

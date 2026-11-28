@@ -11,6 +11,7 @@
 ### リンク
 
 - [GitHub リポジトリ](https://github.com/yoya/IO_Zlib)
+- [Packagist (yoya/io_zlib)](https://packagist.org/packages/yoya/io_zlib)
 
 ---
 
