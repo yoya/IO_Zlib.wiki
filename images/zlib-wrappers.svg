@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="sans-serif" font-size="12">
+  <rect width="780" height="300" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">同じ deflate データを包む 3 つの形 ("hello" を圧縮したもの)</text>
+  <text x="20" y="58" fill="#222" font-weight="bold">生の deflate (RFC 1951)  ZIP の中身、PHP の gzdeflate()</text>
+  <g stroke="#333">
+    <rect x="200" y="66" width="280" height="40" fill="#ffe2b8"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="340" y="84">deflate のブロック</text><text x="340" y="99" font-family="monospace" font-size="11">cb 48 cd c9 c9 07 00</text>
+  </g>
+  <text x="20" y="144" fill="#222" font-weight="bold">zlib (RFC 1950)  PNG の IDAT、PDF、PHP の gzcompress()</text>
+  <g stroke="#333">
+    <rect x="120" y="152" width="80" height="40" fill="#cfe3ff"/>
+    <rect x="200" y="152" width="280" height="40" fill="#ffe2b8"/>
+    <rect x="480" y="152" width="120" height="40" fill="#d6f0d0"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="160" y="170">ヘッダ</text><text x="160" y="185" font-family="monospace" font-size="11">78 9c</text>
+    <text x="340" y="170">deflate のブロック</text><text x="340" y="185" font-family="monospace" font-size="11">cb 48 cd c9 c9 07 00</text>
+    <text x="540" y="170">ADLER-32</text><text x="540" y="185" font-size="11">4 バイト (BE)</text>
+  </g>
+  <text x="20" y="230" fill="#222" font-weight="bold">gzip (RFC 1952)  .gz ファイル、HTTP の gzip</text>
+  <g stroke="#333">
+    <rect x="20" y="238" width="180" height="40" fill="#eadcff"/>
+    <rect x="200" y="238" width="280" height="40" fill="#ffe2b8"/>
+    <rect x="480" y="238" width="120" height="40" fill="#d6f0d0"/>
+    <rect x="600" y="238" width="120" height="40" fill="#d6f0d0"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="110" y="256">ヘッダ 10 バイト〜</text><text x="110" y="271" font-family="monospace" font-size="11">1f 8b 08 ...</text>
+    <text x="340" y="256">deflate のブロック</text><text x="340" y="271" font-family="monospace" font-size="11">cb 48 cd c9 c9 07 00</text>
+    <text x="540" y="256">CRC-32</text><text x="540" y="271" font-size="11">4 バイト (LE)</text>
+    <text x="660" y="256">元の大きさ</text><text x="660" y="271" font-size="11">4 バイト (LE)</text>
+  </g>
+  <text x="500" y="100" fill="#333">IO_Zlib_Deflate が読む</text>
+  <text x="620" y="186" fill="#333">IO_Zlib が読む</text>
+  <text x="440" y="226" fill="#333">gzip のヘッダは IO_Zlib では読めない</text>
+</svg>
