@@ -1,0 +1,58 @@
+[[Home]] > [[機能|API]]
+
+# 機能
+
+公開メソッドとプロパティの一覧です。`compressed_data` の形は [[設計|Design]]、コード例は [[利用方|Usage]] にあります。
+
+## IO_Zlib
+
+| メソッド | 内容 |
+|---|---|
+| `parse($zlibdata, $offset = 0)` | `$offset` から zlib データを読み、`cmf`, `flg`, `dictid`, `deflate`, `adler32` に入れる。戻り値は無い |
+| `dump()` | ヘッダ (CMF, FLG と各フィールド, DICTID)、deflate の符号の列、ADLER32 を標準出力に表示する |
+| `inflate($zlibdata)` | 位置 0 から `parse()` して、伸長したデータを返す |
+| `deflate($data)` | 無圧縮のブロックで zlib データを作って返す (ヘッダ `78 01`、末尾に ADLER32) |
+| `adler32($data)` | `$data` の ADLER-32 を計算して返す (整数) |
+
+| プロパティ | 内容 |
+|---|---|
+| `cmf`, `flg` | ヘッダの 2 バイト (整数) |
+| `dictid` | FDICT のときの DICTID。無ければ `null` |
+| `deflate` | `IO_Zlib_Deflate` のオブジェクト |
+| `adler32` | 読んだ ADLER32 (整数)。末尾に 4 バイト無ければ `null`。メソッド `adler32()` とは別物 |
+
+定数 `MOD_ADLER` (65521) を `define()` で定義します。
+
+## IO_Zlib_Deflate
+
+| メソッド | 内容 |
+|---|---|
+| `parse($deflatedata, $offset)` | `$offset` から deflate のブロックを最後 (BFINAL) まで読み、`compressed_data` に入れる。deflate データの長さ (バイト。最後のバイトの途中で終わっても 1 バイトと数える) を返す |
+| `dump()` | ブロックと符号の列を標準出力に表示する |
+| `inflate($deflatedata)` | 伸長したデータを返す。parse していなければ、`$deflatedata` を位置 0 から parse する。parse 済みなら引数は使わない |
+| `deflate($data)` | 無圧縮のブロック (65535 バイトずつ) で deflate データを作って返す |
+
+| プロパティ | 内容 |
+|---|---|
+| `compressed_data` | ブロックの配列。parse 前は `null` |
+| `IO_Zlib_Deflate::$lzss_length_table` | 長さの符号 (257〜285) の基準値 |
+| `IO_Zlib_Deflate::$lzss_distance_table` | 距離の符号 (0〜29) の基準値 |
+
+## IO_Zlib_HuffmanReader_Custom
+
+`IO_Zlib_Deflate` の中で使うクラスです。
+
+| メソッド | 内容 |
+|---|---|
+| `__construct($hclen_list)` | 符号長の配列 (添字が値) から逆引き表を作る。配列でないと `Exception` |
+| `getValue(&$reader)` | IO_Bit から符号を 1 つ読み、値を返す。表に無い符号は `Exception("Illegal Huffman Code")` |
+
+## サンプル
+
+| スクリプト | 内容 |
+|---|---|
+| `sample/zlibdump.php <file>` | `parse()` して `dump()` する。`-` で標準入力 |
+| `sample/zlibinflate.php <file>` | 伸長したデータを標準出力に出す |
+| `sample/zlibdeflate.php <file>` | 無圧縮の zlib データを標準出力に出す |
+
+どれも、読めないファイルを渡すと使い方を標準エラーに出して終了コード 1 で終わります。zlibdump.php と zlibinflate.php は、例外が出たときもメッセージを標準エラーに出して終了コード 1 で終わります。
