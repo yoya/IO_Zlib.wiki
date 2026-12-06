@@ -246,6 +246,7 @@ zlib の最後の 4 バイトは、元のデータの ADLER-32 です。2 つの
 | 道具 | 使い方 |
 |---|---|
 | `php sample/zlibdump.php file.zlib` | IO_Zlib で符号を 1 つずつ表示する |
+| `php sample/zlibdump.php -h file.zlib` | 符号と一緒に、ヘッダ・各ブロック・ADLER32 のバイト列を 16 進で表示する |
 | `php sample/zlibinflate.php file.zlib` | IO_Zlib で展開する |
 | `php -r 'echo gzuncompress(file_get_contents("file.zlib"));'` | PHP の zlib で展開する |
 | `python3 -c 'import sys,zlib; sys.stdout.buffer.write(zlib.decompress(sys.stdin.buffer.read()))' < file.zlib` | Python の zlib で展開する |
@@ -256,6 +257,7 @@ zlib の最後の 4 バイトは、元のデータの ADLER-32 です。2 つの
 
 - zlib のヘッダと、3 種類のブロックをすべて読み、元のデータに戻せます。
 - 圧縮 (`deflate()`) は無圧縮のブロックしか作りません。
+- `build()` は parse した符号を書き直すだけで、圧縮し直しません (編集しなければ元と同じバイト列)。
 - ADLER-32、FCHECK、NLEN は確かめません。プリセット辞書を使うデータは展開できません。gzip のヘッダは読めません。
 
 詳しくは [README](https://github.com/yoya/IO_Zlib#既知の制限) の「既知の制限」にあります。

@@ -29,7 +29,8 @@ include_path に置く場合は、IO_Bit と一緒に `IO/` を置きます。
 
 - zlib ヘッダ (CMF, FLG, FDICT のときの DICTID) と末尾の ADLER32 を読む
 - deflate の 3 種類のブロック (BTYPE 0: 無圧縮、1: 固定ハフマン、2: 動的ハフマン) を読み、リテラル・長さと距離・ブロックの終わりを、符号の位置 (バイトとビット) と長さ (ビット) 付きで配列にする
-- 符号の列を 1 行ずつ表示する (`sample/zlibdump.php`)
+- 符号の列を 1 行ずつ表示する (`sample/zlibdump.php`)。`-h` で、ヘッダ・各ブロック・ADLER32 のバイト列も 16 進で出す
+- parse した構造を書き出す (`build()`、`sample/zlibrebuild.php`)。編集しなければ入力と同じバイト列になる。符号の値や無圧縮ブロックの中身を書き換えて書き出せる
 - 伸長する (`inflate()`、`sample/zlibinflate.php`)。結果は PHP の `gzuncompress()` と突き合わせてテストしている
 - 無圧縮の zlib データを作る (`deflate()`、`sample/zlibdeflate.php`)。`gzuncompress()` で戻せる
 - zlib ヘッダの無い deflate データ (`gzdeflate()` の形) を `IO_Zlib_Deflate` で扱う
@@ -37,7 +38,7 @@ include_path に置く場合は、IO_Bit と一緒に `IO/` を置きます。
 
 ## できないこと
 
-- 圧縮 (ハフマン符号や長さ・距離を使った圧縮)
+- 圧縮 (ハフマン符号や長さ・距離を使った圧縮)。`build()` も圧縮し直さず、parse した符号を書き直すだけ
 - ADLER32, FCHECK, NLEN の検査 (読むだけ)
 - プリセット辞書を使うデータの伸長 (DICTID は読むが、辞書を参照すると Exception)
 - gzip 形式 (RFC 1952) のヘッダ
@@ -48,9 +49,9 @@ include_path に置く場合は、IO_Bit と一緒に `IO/` を置きます。
 
 | ページ | 内容 |
 |---|---|
-| [設計](https://github.com/yoya/IO_Zlib/wiki/Design) | クラスの構成、`compressed_data` の形、parse と inflate の流れ、ハフマン表の作り方、エラーの扱い、既知の制限 |
-| [利用方](https://github.com/yoya/IO_Zlib/wiki/Usage) | 伸長・ADLER32 の確認・符号の統計・無圧縮データの作成・deflate データを扱うコード例 |
-| [機能](https://github.com/yoya/IO_Zlib/wiki/API) | 公開メソッドとプロパティ、サンプルスクリプトの一覧 |
+| [設計](https://github.com/yoya/IO_Zlib/wiki/Design) | クラスの構成、`compressed_data` の形、parse・inflate・build の流れ、ハフマン表の作り方、エラーの扱い、既知の制限 |
+| [利用方](https://github.com/yoya/IO_Zlib/wiki/Usage) | 構造の表示 (`-h`)・伸長・ADLER32 の確認・符号の統計・書き換えて書き出す・無圧縮データの作成・deflate データを扱うコード例 |
+| [機能](https://github.com/yoya/IO_Zlib/wiki/API) | 公開メソッドとプロパティ (`build()`, `dump()` の 16 進ダンプを含む)、サンプルスクリプトの一覧 |
 | [zlib 形式](https://github.com/yoya/IO_Zlib/wiki/Format) | zlib と deflate の構造の解説 (入門から実務まで、図付き) |
 
 # 関連ライブラリ

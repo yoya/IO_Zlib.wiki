@@ -108,6 +108,20 @@ flowchart TD
 
 `IO_Zlib_Deflate::deflate()` は、データを 65535 バイトずつに分け、`BFINAL/BTYPE` の 1 バイト (`01` か `00`)、LEN、NLEN (どちらも UI16LE)、中身の順に並べます。空のデータでも、長さ 0 のブロックを 1 つ作ります。`IO_Zlib::deflate()` は、その前に `78 01` (CINFO 7、CM 8、FLEVEL 0、FCHECK が合う値) を、後ろに ADLER32 (UI32BE) を付けます。
 
+## build の流れ
+
+`IO_Zlib::build()` は、`cmf`, `flg`、(FDICT のとき) `dictid`、`IO_Zlib_Deflate::build()` の結果、`adler32` の順に書きます。`IO_Zlib_Deflate::build()` は、ブロックごとに次のことをします。
+
+- BFINAL と BTYPE を書く。
+- BTYPE 0: バイト境界までの詰め物ビット (parse した値。ビット位置がずれて数が合わなければ 0)、LEN (`Data` の長さ)、NLEN (LEN が変わっていなければ parse した値)、中身。
+- BTYPE 1: 固定ハフマンの表で、符号を上位ビットから書く。長さと距離は、基準値から符号を引き、拡張ビットを続ける。
+- BTYPE 2: HLIT, HDIST, HCLEN、符号長の符号長 (読んだ順)、ランレングス符号化された符号長の列を parse した通りに書く。その列から、parse と同じ割り当て方でリテラル・長さ表と距離表を作り直し、符号を書く。
+- 最後に、バイト境界までの詰め物ビットを parse した値で書く。
+
+parse した値を書き直すので、編集しなければ入力と同じバイト列になります (`tests/data` のデータと、`gzcompress()` のレベル 0, 1, 6, 9 の出力で確かめています)。
+
+`dump()` の 16 進ダンプには、parse が残した入力 (`_zlibdata`, `_deflatedata`) と各要素の位置 (`_header_offset`, `_blocks` のビット範囲, `_adler32_offset`) を使います。
+
 ## エラーの扱い
 
 | 状況 | 例外 |
@@ -118,6 +132,7 @@ flowchart TD
 | 長さの符号が 286 以上、距離の符号が 30 以上 | `Exception("length_value=...")`, `Exception("distance_value=...")` |
 | 距離が出力済みのデータより長い (inflate) | `Exception("data_len:... < distance:...")` |
 | データが途中で切れている | `IO_Bit_Exception` |
+| build で書けない値 (表に無い符号、範囲外の拡張ビット、65535 バイトを超える無圧縮ブロック、ブロックの終わりが無い) | `Exception("build: ...")` |
 
 サンプルスクリプトは、どれもメッセージを標準エラーに出して終了コード 1 で終わります。
 
@@ -125,6 +140,7 @@ flowchart TD
 
 - `deflate()` は無圧縮のブロックしか作りません。出力は入力より 5 バイト × ブロック数 + 6 バイト大きくなります。
 - ADLER32、FCHECK、NLEN は読むだけで検査しません。
+- `build()` は圧縮し直しません。ADLER32 も計算し直さないので、データを変えたら `adler32` を設定してください。編集でビット位置がずれたときの詰め物ビットは 0 で書きます。ADLER32 の後のバイト (ADLER32 が無いときは残りの 1〜3 バイト) は parse で読まないので、build でも書きません。
 - プリセット辞書 (FDICT) は DICTID を読むだけです。辞書を参照するデータの inflate は Exception になります。
 - gzip 形式 (RFC 1952) のヘッダは読めません。ヘッダを自分で飛ばして、中の deflate データを `IO_Zlib_Deflate` に渡すことはできます。
 - 符号を 1 つずつ配列に持つので、メモリを多く使います (元のデータ 1 バイトにつき数百バイト程度)。大きなデータの伸長には PHP の zlib 関数を使ってください。
