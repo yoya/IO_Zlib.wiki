@@ -262,6 +262,22 @@ zlib の最後の 4 バイトは、元のデータの ADLER-32 です。2 つの
 
 詳しくは [README](https://github.com/yoya/IO_Zlib#既知の制限) の「既知の制限」にあります。
 
+## 距離 1 の後方参照で 258 バイト増える理由
+
+`fixed_run.zlib` のテストが期待する符号列は literal `0x61`、`(length=258, distance=1)`、`(3,1)`、end-of-block。最初の後方参照に入った時点で、出力済みの文字は `a` が一つしかない。まず直前の `a` を書き足す。次のコピー元は今書いたばかりの `a`。この重なりを許すので、距離より長いコピーが成立する。
+
+出力長を数えると `1 + 258 + 3 = 262` バイト。コピー元を最初に 1 回だけ切り出す実装では再現できない。RFC 1951 §3.2.3 の例は距離 2 で、出力末尾が `XY` のとき長さ 5 の参照から `XYXYX` が伸びる。[RFC 1951](https://www.rfc-editor.org/rfc/rfc1951.html#section-3.2.3)
+
+```mermaid
+flowchart TD
+A["直前の出力を読む"] --> B["1 バイト出力"]
+B --> C{"指定長に到達？"}
+C -->|まだ| A
+C -->|到達| D["次の符号へ"]
+```
+
+[テストデータ生成コード](https://github.com/yoya/IO_Zlib/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_Zlib/blob/master/tests/run.php)
+
 ## 仕様
 
 - [RFC 1950 ZLIB Compressed Data Format Specification version 3.3](https://www.rfc-editor.org/rfc/rfc1950) (1996 年)
