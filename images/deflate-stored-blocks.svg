@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="sans-serif" font-size="12">
+  <rect width="780" height="300" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">無圧縮ブロック 3 つ (1 つは空) (tests/data/stored3.zlib、26 バイト)</text>
+  <text x="20" y="46" fill="#666" font-size="11">1 マス 1 バイト。ブロックのヘッダの 3 ビットの後はバイトの境目まで 0 で埋め、LEN と NLEN はリトルエンディアン</text>
+  <g stroke="#333" font-family="monospace" font-size="12" text-anchor="middle">
+    <rect x="20" y="62" width="28" height="34" fill="#e2f2ff"/><rect x="48" y="62" width="28" height="34" fill="#e2f2ff"/>
+    <rect x="76" y="62" width="28" height="34" fill="#fff4d6"/>
+    <rect x="104" y="62" width="28" height="34" fill="#eef7ee"/><rect x="132" y="62" width="28" height="34" fill="#eef7ee"/>
+    <rect x="160" y="62" width="28" height="34" fill="#eef7ee"/><rect x="188" y="62" width="28" height="34" fill="#eef7ee"/>
+    <rect x="216" y="62" width="28" height="34" fill="#f3f3f3"/><rect x="244" y="62" width="28" height="34" fill="#f3f3f3"/><rect x="272" y="62" width="28" height="34" fill="#f3f3f3"/>
+    <rect x="300" y="62" width="28" height="34" fill="#fff4d6"/>
+    <rect x="328" y="62" width="28" height="34" fill="#ffe2e2"/><rect x="356" y="62" width="28" height="34" fill="#ffe2e2"/>
+    <rect x="384" y="62" width="28" height="34" fill="#ffe2e2"/><rect x="412" y="62" width="28" height="34" fill="#ffe2e2"/>
+    <rect x="440" y="62" width="28" height="34" fill="#fff4d6"/>
+    <rect x="468" y="62" width="28" height="34" fill="#eef7ee"/><rect x="496" y="62" width="28" height="34" fill="#eef7ee"/>
+    <rect x="524" y="62" width="28" height="34" fill="#eef7ee"/><rect x="552" y="62" width="28" height="34" fill="#eef7ee"/>
+    <rect x="580" y="62" width="28" height="34" fill="#f3f3f3"/><rect x="608" y="62" width="28" height="34" fill="#f3f3f3"/>
+    <rect x="636" y="62" width="28" height="34" fill="#eadcff"/><rect x="664" y="62" width="28" height="34" fill="#eadcff"/>
+    <rect x="692" y="62" width="28" height="34" fill="#eadcff"/><rect x="720" y="62" width="28" height="34" fill="#eadcff"/>
+  </g>
+  <g fill="#222" font-family="monospace" font-size="12" text-anchor="middle">
+    <text x="34" y="84">78</text><text x="62" y="84">01</text><text x="90" y="84">00</text>
+    <text x="118" y="84">03</text><text x="146" y="84">00</text><text x="174" y="84">fc</text><text x="202" y="84">ff</text>
+    <text x="230" y="84">61</text><text x="258" y="84">62</text><text x="286" y="84">63</text>
+    <text x="314" y="84">00</text><text x="342" y="84">00</text><text x="370" y="84">00</text><text x="398" y="84">ff</text><text x="426" y="84">ff</text>
+    <text x="454" y="84">01</text><text x="482" y="84">02</text><text x="510" y="84">00</text><text x="538" y="84">fd</text><text x="566" y="84">ff</text>
+    <text x="594" y="84">64</text><text x="622" y="84">65</text>
+    <text x="650" y="84">05</text><text x="678" y="84">c8</text><text x="706" y="84">01</text><text x="734" y="84">f0</text>
+  </g>
+  <g fill="#333" font-size="11">
+    <text x="20" y="118">zlib ヘッダ</text>
+    <text x="76" y="134">BFINAL 0</text>
+    <text x="104" y="118">LEN 3 / NLEN</text>
+    <text x="216" y="134">"abc"</text>
+    <text x="300" y="150">BFINAL 0、LEN 0</text>
+    <text x="440" y="118">BFINAL 1</text>
+    <text x="468" y="134">LEN 2 / NLEN</text>
+    <text x="580" y="150">"de"</text>
+    <text x="636" y="118">ADLER32 (BE)</text>
+  </g>
+  <rect x="298" y="59" width="144" height="40" fill="none" stroke="#c33" stroke-width="1.5"/>
+  <g fill="#333" font-size="11">
+    <text x="20" y="220">赤枠の 00 00 00 ff ff は LEN 0 の空のブロック。データは出さないが、ここで出力がバイトの境目にそろう</text>
+    <text x="20" y="238">zlib の Z_SYNC_FLUSH は、空の無圧縮ブロックとその 00 00 ff ff の 4 バイトを出す (zlib.h)</text>
+    <text x="20" y="256">WebSocket の permessage-deflate (RFC 7692) は、メッセージの末尾のこの 4 バイトを送らずに削り、受け手が足して展開する</text>
+    <text x="20" y="274">NLEN は LEN の 1 の補数。LEN 3 なら fc ff、LEN 0 なら ff ff</text>
+    <text x="20" y="292">ADLER32 は "abcde" の値 0x05C801F0。空のブロックは影響しない</text>
+  </g>
+</svg>
