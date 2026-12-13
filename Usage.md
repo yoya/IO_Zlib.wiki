@@ -117,12 +117,13 @@ literals:13 matches:1 bits:130
 `build()` は parse した構造を書き出します。何も変えなければ入力と同じバイト列です。符号の値を 1 つ書き換えて書き出してみます。
 
 ```php
+$zdata = file_get_contents('tests/data/fixed.zlib');
 $zlib = new IO_Zlib();
-$zlib->parse(file_get_contents('tests/data/fixed.zlib'));
-var_dump($zlib->build() === file_get_contents('tests/data/fixed.zlib'));
+$zlib->parse($zdata);
+var_dump($zlib->build() === $zdata);
 
 $zlib->deflate->compressed_data[0]['Data'][0]['Value'] = ord('j');  // 'h' (104) を 'j' に
-$data = $zlib->deflate->inflate(null);
+$data = $zlib->deflate->inflate($zdata);  // parse したのと同じデータなので、書き換えた符号で伸長する
 $zlib->adler32 = $zlib->adler32($data);  // ADLER32 は計算し直さないので自分で入れる
 file_put_contents('out.zlib', $zlib->build());
 echo substr(gzuncompress(file_get_contents('out.zlib')), 0, 20), "\n";
@@ -168,12 +169,13 @@ string(5) "hello"
 
 ## 別のデータの途中にある zlib データを読む
 
-`parse()` の 2 つ目の引数で、zlib データの始まる位置を指定できます。`inflate()` は先頭から parse し直すので、位置を指定したときは `IO_Zlib_Deflate` の `inflate()` を呼びます (parse 済みなら引数は使われません)。
+`parse()` の 2 つ目の引数で、zlib データの始まる位置を指定できます。`inflate()` は先頭から parse し直すので、位置を指定したときは `IO_Zlib_Deflate` の `inflate()` に、`parse()` に渡したのと同じデータを渡します (同じデータなら parse し直さず、指定した位置で読んだ結果を使います)。
 
 ```php
 $z2 = new IO_Zlib();
-$z2->parse("HEAD".gzcompress('abc'), 4);
-var_dump($z2->deflate->inflate(null));
+$data = "HEAD".gzcompress('abc');
+$z2->parse($data, 4);
+var_dump($z2->deflate->inflate($data));
 ```
 
 ```
@@ -193,4 +195,4 @@ var_dump($deflate->inflate(gzdeflate('hello')));
 string(5) "hello"
 ```
 
-`IO_Zlib_Deflate` は一度 parse すると、`inflate()` に別のデータを渡しても最初のデータの結果を返します。データごとに `new` してください。
+同じオブジェクトの `inflate()` に別のデータを渡すと、そのデータを parse し直して伸長します。

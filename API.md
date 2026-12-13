@@ -31,7 +31,7 @@
 | `parse($deflatedata, $offset)` | `$offset` から deflate のブロックを最後 (BFINAL) まで読み、`compressed_data` に入れる。deflate データの長さ (バイト。最後のバイトの途中で終わっても 1 バイトと数える) を返す |
 | `dump($opts = array())` | ブロックと符号の列を標準出力に表示する。`$opts['hexdump']` が真なら、ブロックごとに、そのビットがかかるバイトすべての 16 進ダンプを出す |
 | `build($opts = array())` | parse したブロックをビット単位でそのまま書き直した deflate データを返す (下記) |
-| `inflate($deflatedata)` | 伸長したデータを返す。parse していなければ、`$deflatedata` を位置 0 から parse する。parse 済みなら引数は使わない |
+| `inflate($deflatedata)` | 伸長したデータを返す。parse していないとき、または `$deflatedata` が前に parse したデータと違うときは、`$deflatedata` を位置 0 から parse し直す。同じデータなら parse し直さず、parse したときの位置と `compressed_data` の書き換えを使う |
 | `deflate($data)` | 無圧縮のブロック (65535 バイトずつ) で deflate データを作って返す |
 
 | プロパティ | 内容 |
